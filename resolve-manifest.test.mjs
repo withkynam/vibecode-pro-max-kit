@@ -19,10 +19,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const KIT_PATH =
-  process.env.VC_KIT_SOURCE ?? path.dirname(new URL(import.meta.url).pathname);
+  process.env.VC_KIT_SOURCE ?? path.dirname(fileURLToPath(import.meta.url));
 const RESOLVER = path.join(KIT_PATH, 'resolve-manifest.mjs');
 
 const WINDOWS_SEPARATOR_PRELOAD = String.raw`
@@ -62,7 +63,7 @@ test('resolver output is portable when glob returns Windows separators', () => {
   fs.writeFileSync(preload, WINDOWS_SEPARATOR_PRELOAD);
 
   try {
-    const simulated = runResolver(['--import', preload]);
+    const simulated = runResolver(['--import', pathToFileURL(preload).href]);
     const native = runResolver([]);
 
     assert.deepEqual(
