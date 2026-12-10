@@ -100,6 +100,18 @@ function walkDirAll(dirPath) {
 }
 
 /**
+ * Normalize a resolved path to forward-slash segments.
+ *
+ * fs.globSync joins results with the platform separator (backslashes on
+ * Windows), while manifest patterns, exclusions, kitOnly matching, and the
+ * .vc-installed-files snapshot all use "/". Normalizing at the resolver
+ * boundary keeps every downstream consumer portable.
+ */
+function toPosixPath(p) {
+  return p.split(path.sep).join("/");
+}
+
+/**
  * Check if a filename matches a dotfile pattern like .??* (dot + 2+ chars).
  */
 function isDotfile(filename) {
@@ -148,7 +160,7 @@ function resolveGlobPatterns(patterns) {
       continue;
     }
     for (const p of results) {
-      matches.add(p);
+      matches.add(toPosixPath(p));
     }
   }
 
@@ -282,10 +294,11 @@ function resolveGlob() {
       continue;
     }
     for (const p of results) {
-      const fullPath = path.join(rootDir, p);
+      const rel = toPosixPath(p);
+      const fullPath = path.join(rootDir, rel);
       try {
         if (fs.statSync(fullPath).isFile()) {
-          copyIfMissingResolved.push(p);
+          copyIfMissingResolved.push(rel);
         }
       } catch {
         // skip

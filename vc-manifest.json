@@ -57,6 +57,7 @@
     "assets/**",
     ".github/**",
     "resolve-manifest.mjs",
+    "resolve-manifest.test.mjs",
     "install.sh",
     "compute-sync-plan.mjs",
     "e2e-kit-flows.test.mjs"
